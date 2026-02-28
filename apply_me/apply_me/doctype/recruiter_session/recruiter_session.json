@@ -1,0 +1,87 @@
+{
+ "actions": [],
+ "creation": "2026-02-28 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "instance",
+  "session_id",
+  "user_ip",
+  "message_count",
+  "max_stage_reached",
+  "lead_captured",
+  "conversation_log"
+ ],
+ "fields": [
+  {
+   "fieldname": "instance",
+   "fieldtype": "Link",
+   "label": "Job Application",
+   "options": "Job Application",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "session_id",
+   "fieldtype": "Data",
+   "label": "Session ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "user_ip",
+   "fieldtype": "Data",
+   "label": "User IP",
+   "read_only": 1
+  },
+  {
+   "fieldname": "message_count",
+   "fieldtype": "Int",
+   "label": "Message Count",
+   "default": "0",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "max_stage_reached",
+   "fieldtype": "Int",
+   "label": "Max Stage Reached (0-3)",
+   "default": "0",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "lead_captured",
+   "fieldtype": "Check",
+   "label": "Lead Captured",
+   "default": "0",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "conversation_log",
+   "fieldtype": "Long Text",
+   "label": "Conversation Log (JSON)",
+   "read_only": 1,
+   "description": "Full turn-by-turn log. Each entry: {role, content, source (chip/typed), timestamp}"
+  }
+ ],
+ "links": [],
+ "modified": "2026-02-28 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Apply Me",
+ "name": "Recruiter Session",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "export": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "title_field": "session_id",
+ "track_changes": 0
+}

@@ -1,0 +1,93 @@
+{
+ "actions": [],
+ "creation": "2026-02-28 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "claude_api_key",
+  "your_name",
+  "calendar_link",
+  "contact_email",
+  "linkedin_url",
+  "section_defaults",
+  "default_max_messages",
+  "default_monthly_quota"
+ ],
+ "fields": [
+  {
+   "fieldname": "claude_api_key",
+   "fieldtype": "Password",
+   "label": "Claude API Key",
+   "reqd": 1
+  },
+  {
+   "fieldname": "your_name",
+   "fieldtype": "Data",
+   "label": "Your Name",
+   "reqd": 1,
+   "description": "Used in agent persona and page titles, e.g. 'Madan'"
+  },
+  {
+   "fieldname": "calendar_link",
+   "fieldtype": "Data",
+   "label": "Calendar Link",
+   "description": "URL for 'Book a call' CTA, e.g. https://cal.com/yourname"
+  },
+  {
+   "fieldname": "contact_email",
+   "fieldtype": "Data",
+   "label": "Contact Email",
+   "options": "Email",
+   "description": "Shown on inactive application pages"
+  },
+  {
+   "fieldname": "linkedin_url",
+   "fieldtype": "Data",
+   "label": "LinkedIn URL",
+   "description": "Shown on inactive application pages"
+  },
+  {
+   "fieldname": "section_defaults",
+   "fieldtype": "Section Break",
+   "label": "Defaults"
+  },
+  {
+   "fieldname": "default_max_messages",
+   "fieldtype": "Int",
+   "label": "Default Max Messages Per Session",
+   "default": "20"
+  },
+  {
+   "fieldname": "default_monthly_quota",
+   "fieldtype": "Int",
+   "label": "Default Monthly Quota (API calls per instance)",
+   "default": "200",
+   "description": "0 = unlimited"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-02-28 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Apply Me",
+ "name": "Apply Me Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 0
+}

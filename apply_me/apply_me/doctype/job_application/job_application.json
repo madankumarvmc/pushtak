@@ -1,0 +1,205 @@
+{
+ "actions": [],
+ "autoname": "field:slug",
+ "creation": "2026-02-28 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "slug",
+  "token",
+  "status",
+  "section_identity",
+  "company_name",
+  "role_title",
+  "tone",
+  "company_context",
+  "section_jd",
+  "jd_text",
+  "talking_points",
+  "why_this_company",
+  "hard_questions_answers",
+  "section_conversation",
+  "flip_question",
+  "question_sets",
+  "max_messages",
+  "section_usage",
+  "monthly_quota",
+  "current_month_usage",
+  "allowed_domains",
+  "section_share",
+  "embed_section"
+ ],
+ "fields": [
+  {
+   "fieldname": "slug",
+   "fieldtype": "Data",
+   "label": "Slug",
+   "reqd": 1,
+   "unique": 1,
+   "description": "URL identifier, e.g. 'microsoft-sde-lead'. Use lowercase letters, numbers, hyphens only."
+  },
+  {
+   "fieldname": "token",
+   "fieldtype": "Data",
+   "label": "Token",
+   "read_only": 1,
+   "description": "Auto-generated. Used for widget authentication."
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nActive\nArchived",
+   "default": "Draft",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "section_identity",
+   "fieldtype": "Section Break",
+   "label": "Company & Role"
+  },
+  {
+   "fieldname": "company_name",
+   "fieldtype": "Data",
+   "label": "Company Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "role_title",
+   "fieldtype": "Data",
+   "label": "Role Title",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tone",
+   "fieldtype": "Select",
+   "label": "Agent Tone",
+   "options": "Warm\nProfessional\nFormal",
+   "default": "Warm"
+  },
+  {
+   "fieldname": "company_context",
+   "fieldtype": "Long Text",
+   "label": "Company Context",
+   "description": "What you know about this company: stage, culture, tech stack, recent news, team size. Enables the agent to answer 'why us?' convincingly."
+  },
+  {
+   "fieldname": "section_jd",
+   "fieldtype": "Section Break",
+   "label": "JD Context"
+  },
+  {
+   "fieldname": "jd_text",
+   "fieldtype": "Long Text",
+   "label": "Job Description (Reference)",
+   "description": "Paste the full JD here for reference. Not sent to the agent directly."
+  },
+  {
+   "fieldname": "talking_points",
+   "fieldtype": "Long Text",
+   "label": "Talking Points",
+   "reqd": 1,
+   "description": "Your experience mapped to their requirements. This is the core of the agent's answers."
+  },
+  {
+   "fieldname": "why_this_company",
+   "fieldtype": "Long Text",
+   "label": "Why This Company",
+   "description": "Company-specific reason for wanting this role. Be specific, not generic."
+  },
+  {
+   "fieldname": "hard_questions_answers",
+   "fieldtype": "Long Text",
+   "label": "Hard Questions & Answers",
+   "description": "Pre-load answers to likely tough questions for this specific role. Format: Q: ... A: ..."
+  },
+  {
+   "fieldname": "section_conversation",
+   "fieldtype": "Section Break",
+   "label": "Conversation Design"
+  },
+  {
+   "fieldname": "flip_question",
+   "fieldtype": "Data",
+   "label": "Flip Question (Turn 4)",
+   "description": "Question the agent asks the recruiter at turn 4 to create dialogue. E.g. 'Are you looking for someone to build this from scratch or scale an existing system?'"
+  },
+  {
+   "fieldname": "question_sets",
+   "fieldtype": "Long Text",
+   "label": "Question Sets (JSON)",
+   "description": "Stage-aware chip questions. 4 stages × 3 questions. See plan for JSON format."
+  },
+  {
+   "fieldname": "max_messages",
+   "fieldtype": "Int",
+   "label": "Max Messages Per Session",
+   "default": "20"
+  },
+  {
+   "fieldname": "section_usage",
+   "fieldtype": "Section Break",
+   "label": "Usage & Access"
+  },
+  {
+   "fieldname": "monthly_quota",
+   "fieldtype": "Int",
+   "label": "Monthly API Quota",
+   "default": "200",
+   "description": "Max Claude API calls per month. 0 = unlimited."
+  },
+  {
+   "fieldname": "current_month_usage",
+   "fieldtype": "Int",
+   "label": "Current Month Usage",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "allowed_domains",
+   "fieldtype": "Small Text",
+   "label": "Allowed Domains (CORS)",
+   "description": "Comma-separated list of allowed origins. Leave blank to allow all."
+  },
+  {
+   "fieldname": "section_share",
+   "fieldtype": "Section Break",
+   "label": "Share"
+  },
+  {
+   "fieldname": "embed_section",
+   "fieldtype": "HTML",
+   "label": "Embed Code",
+   "read_only": 1,
+   "description": "Hosted URL and embed code — populated automatically when the form loads."
+  }
+ ],
+ "links": [],
+ "modified": "2026-02-28 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Apply Me",
+ "name": "Job Application",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "title_field": "role_title",
+ "track_changes": 1
+}

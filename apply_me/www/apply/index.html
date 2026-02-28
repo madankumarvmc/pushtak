@@ -1,0 +1,915 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block head_include %}
+<meta name="robots" content="noindex,nofollow">
+<style>
+/* ── Reset & base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  background: #0f1021;
+  color: #e2e8f0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  overflow: hidden;
+}
+/* Hide Frappe nav/footer */
+.navbar, header.navbar, .web-footer, footer, .footer { display: none !important; }
+.page-content-wrapper, .page_content, .container, main { padding: 0 !important; max-width: none !important; }
+body > section, body > .page-content-wrapper { display: none !important; }
+
+/* ── Signal Room root ─────────────────────────────────────────────────────── */
+.am-root {
+  display: flex;
+  height: 100dvh;
+  background: #0f1021;
+  overflow: hidden;
+}
+
+/* ─── LEFT IDENTITY PANEL ───────────────────────────────────────────────── */
+.am-left {
+  width: 280px;
+  flex-shrink: 0;
+  background: #171830;
+  border-right: 1px solid rgba(255,255,255,0.07);
+  display: flex;
+  flex-direction: column;
+  padding: 32px 24px 24px;
+  position: relative;
+  overflow: hidden;
+  transition: width 300ms ease, opacity 300ms ease;
+}
+.am-left::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 30% 20%, rgba(99,102,241,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+@keyframes am-glow-shift {
+  0%   { background-position: 30% 20%; }
+  100% { background-position: 70% 80%; }
+}
+
+/* Avatar */
+.am-avatar-wrap { position: relative; margin-bottom: 16px; }
+.am-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.5px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.3), 0 8px 24px rgba(99,102,241,0.25);
+}
+
+/* Name / tagline */
+.am-name {
+  font-size: 19px;
+  font-weight: 700;
+  color: #f1f5f9;
+  line-height: 1.2;
+  margin-bottom: 20px;
+}
+
+/* Divider */
+.am-left-divider {
+  height: 1px;
+  background: rgba(255,255,255,0.08);
+  margin: 0 -4px 20px;
+}
+
+/* Applying-for */
+.am-applying-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 6px;
+}
+.am-role-line {
+  font-size: 14px;
+  font-weight: 600;
+  color: #c7d2fe;
+  line-height: 1.3;
+  margin-bottom: 2px;
+}
+.am-company-line {
+  font-size: 13px;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 20px;
+}
+
+/* Journey map */
+.am-journey { display: flex; flex-direction: column; gap: 0; margin-bottom: 24px; }
+.am-journey-item { display: flex; align-items: flex-start; gap: 12px; }
+.am-journey-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 16px;
+  flex-shrink: 0;
+}
+.am-journey-step {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(99,102,241,0.4);
+  background: transparent;
+  flex-shrink: 0;
+  transition: background 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+}
+.am-step-done .am-journey-step,
+.am-step-active .am-journey-step {
+  background: #6366f1;
+  border-color: #6366f1;
+}
+.am-step-active .am-journey-step {
+  box-shadow: 0 0 0 4px rgba(99,102,241,0.2);
+}
+.am-journey-line {
+  width: 2px;
+  height: 28px;
+  background: rgba(99,102,241,0.15);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.am-journey-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0%;
+  background: #6366f1;
+  transition: height 600ms ease;
+}
+.am-journey-item:last-child .am-journey-line { display: none; }
+.am-journey-text {
+  padding-top: 0px;
+  padding-bottom: 30px;
+}
+.am-step-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.3;
+  transition: color 300ms ease;
+}
+.am-step-done .am-step-label { color: rgba(99,102,241,0.8); }
+.am-step-active .am-step-label { color: #c7d2fe; font-weight: 600; }
+.am-step-sublabel {
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+  margin-top: 1px;
+}
+
+/* Left panel CTA buttons */
+.am-left-actions { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+.am-cal-btn, .am-contact-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.04);
+  color: rgba(255,255,255,0.65);
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  text-decoration: none;
+  width: 100%;
+}
+.am-cal-btn:hover, .am-contact-toggle:hover {
+  background: rgba(99,102,241,0.12);
+  border-color: rgba(99,102,241,0.3);
+  color: #c7d2fe;
+}
+@keyframes am-cal-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(99,102,241,0.6); }
+  70%  { box-shadow: 0 0 0 10px rgba(99,102,241,0); }
+  100% { box-shadow: 0 0 0 0 rgba(99,102,241,0); }
+}
+.am-cal-pulse { animation: am-cal-ring 0.8s ease-out 1; }
+
+/* Left footer */
+.am-left-footer {
+  margin-top: 16px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.15);
+  line-height: 1.5;
+}
+
+/* ── Expanded state (left panel hidden) ──────────────────────────────────── */
+.am-expanded .am-left {
+  width: 0;
+  opacity: 0;
+  padding: 0;
+  overflow: hidden;
+  border-right: none;
+}
+
+/* ─── RIGHT CONVERSATION PANEL ─────────────────────────────────────────── */
+.am-convo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+
+/* Status bar */
+.am-status-bar {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  background: rgba(255,255,255,0.02);
+  flex-shrink: 0;
+}
+.am-status-text {
+  font-size: 12px;
+  color: rgba(255,255,255,0.45);
+  letter-spacing: 0.2px;
+  transition: color 200ms ease;
+}
+@keyframes am-text-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.45; }
+}
+.am-pulsing { animation: am-text-pulse 1.4s ease-in-out infinite; color: rgba(199,210,254,0.7) !important; }
+.am-remaining {
+  font-size: 11px;
+  color: rgba(255,255,255,0.25);
+  transition: color 300ms ease;
+}
+
+/* Message feed */
+.am-feed {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 28px 0 16px;
+}
+.am-feed::-webkit-scrollbar { width: 4px; }
+.am-feed::-webkit-scrollbar-track { background: transparent; }
+.am-feed::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+/* AI message — "statement" style */
+.am-msg {
+  max-width: 660px;
+  padding: 0 28px;
+  margin: 0 auto 24px;
+}
+.am-msg-agent {
+  padding-left: 14px;
+  border-left: 3px solid #6366f1;
+}
+.am-msg-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.am-mini-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+.am-msg-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #a5b4fc;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.am-msg-body {
+  font-size: 15px;
+  line-height: 1.8;
+  color: #d8e0f0;
+}
+.am-msg-body p { margin: 0 0 0.85em; }
+.am-msg-body p:last-child { margin-bottom: 0; }
+.am-msg-body b { color: #e2e8f0; font-weight: 600; }
+.am-msg-body a {
+  color: #a5b4fc;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(165,180,252,0.4);
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+.am-msg-body a:hover {
+  color: #c7d2fe;
+  text-decoration-color: rgba(199,210,254,0.7);
+}
+
+/* User message */
+.am-msg-user {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.am-msg-meta-user {
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+.am-msg-label-user {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.am-user-pill {
+  background: rgba(99,102,241,0.12);
+  border: 1px solid rgba(99,102,241,0.25);
+  border-radius: 18px 18px 4px 18px;
+  padding: 10px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #e2e8f0;
+  max-width: 65%;
+  word-break: break-word;
+}
+
+/* Typing indicator */
+@keyframes am-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50%       { transform: scale(1.25); opacity: 1; }
+}
+.am-typing-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #6366f1;
+  animation: am-pulse 1.2s ease-in-out infinite;
+  margin-top: 2px;
+  margin-left: 14px;
+}
+
+/* Chips row */
+.am-chips-wrap {
+  padding: 0 0 8px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+}
+.am-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  max-width: 660px;
+  padding: 0 28px;
+}
+.am-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.7);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 100ms ease, box-shadow 150ms ease;
+}
+.am-chip:hover {
+  background: rgba(99,102,241,0.15);
+  border-color: rgba(99,102,241,0.35);
+  color: #c7d2fe;
+  box-shadow: 0 0 0 6px rgba(99,102,241,0.08);
+}
+.am-chip:active { transform: scale(1.04); }
+.am-chip-icon { font-size: 14px; line-height: 1; }
+.am-chip-text { font-size: 12px; }
+
+/* Input bar */
+.am-input-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px 28px 8px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  flex-shrink: 0;
+  max-width: 716px;
+  width: 100%;
+  margin: 0 auto;
+}
+.am-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  color: #e2e8f0;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 6px 0 8px;
+  resize: none;
+  outline: none;
+  min-height: 36px;
+  max-height: 120px;
+  font-family: inherit;
+  transition: border-color 150ms ease;
+}
+.am-input:focus { border-bottom-color: rgba(99,102,241,0.4); }
+.am-input::placeholder { color: rgba(255,255,255,0.2); }
+.am-input:disabled { opacity: 0.5; cursor: not-allowed; }
+.am-send-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #6366f1;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 150ms ease, transform 100ms ease, opacity 150ms ease;
+  color: #fff;
+}
+.am-send-btn:hover:not(:disabled) { background: #4f46e5; transform: scale(1.06); }
+.am-send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.am-send-btn svg { width: 16px; height: 16px; }
+
+/* Input meta row */
+.am-input-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 28px 12px;
+  flex-shrink: 0;
+  max-width: 716px;
+  width: 100%;
+  margin: 0 auto;
+}
+.am-expand-inline {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.25);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 150ms ease;
+  padding: 0;
+}
+.am-expand-inline:hover { color: rgba(255,255,255,0.55); }
+
+/* Contact form panel */
+.am-contact-form {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #1a1b30;
+  border-top: 1px solid rgba(99,102,241,0.25);
+  padding: 20px 24px;
+  transform: translateY(100%);
+  transition: transform 300ms ease;
+  z-index: 10;
+  box-shadow: 0 -20px 60px rgba(0,0,0,0.5);
+}
+.am-contact-open { transform: translateY(0) !important; }
+.am-contact-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.am-contact-title { font-size: 14px; font-weight: 600; color: #c7d2fe; }
+.am-contact-close {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.3);
+  font-size: 18px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: color 150ms ease, background 150ms ease;
+}
+.am-contact-close:hover { color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.06); }
+.am-cf-row { display: flex; gap: 12px; margin-bottom: 10px; }
+.am-cf-input {
+  flex: 1;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: #e2e8f0;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 150ms ease;
+}
+.am-cf-input:focus { border-color: rgba(99,102,241,0.4); }
+.am-cf-input::placeholder { color: rgba(255,255,255,0.2); }
+.am-cf-textarea {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: #e2e8f0;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  resize: none;
+  height: 64px;
+  margin-bottom: 12px;
+  transition: border-color 150ms ease;
+}
+.am-cf-textarea:focus { border-color: rgba(99,102,241,0.4); }
+.am-cf-textarea::placeholder { color: rgba(255,255,255,0.2); }
+.am-cf-submit {
+  background: #6366f1;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, opacity 150ms ease;
+}
+.am-cf-submit:hover:not(:disabled) { background: #4f46e5; }
+.am-cf-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+.am-cf-success {
+  display: none;
+  color: #34d399;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+/* Goodbye card */
+.am-goodbye {
+  padding: 20px 24px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.am-goodbye-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin-bottom: 4px;
+}
+.am-goodbye-sub {
+  font-size: 13px;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 14px;
+}
+.am-goodbye-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.am-goodbye-cal, .am-goodbye-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 150ms ease;
+}
+.am-goodbye-cal {
+  background: rgba(99,102,241,0.15);
+  border: 1px solid rgba(99,102,241,0.3);
+  color: #c7d2fe;
+}
+.am-goodbye-cal:hover { background: rgba(99,102,241,0.25); }
+.am-goodbye-contact {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.6);
+}
+.am-goodbye-contact:hover { background: rgba(255,255,255,0.09); }
+
+/* ─── MOBILE TOP BAR ──────────────────────────────────────────────────────── */
+.am-mobile-bar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  height: 56px;
+  background: #0b0b18;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  flex-shrink: 0;
+}
+.am-mobile-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+.am-mobile-info { flex: 1; min-width: 0; }
+.am-mobile-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.am-mobile-sub {
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.am-mobile-actions { display: flex; gap: 4px; }
+.am-mobile-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.5);
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.am-mobile-icon-btn:hover { background: rgba(99,102,241,0.15); color: #c7d2fe; }
+
+/* ─── MOBILE RESPONSIVE ───────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .am-root { flex-direction: column; }
+  .am-left { display: none; }
+  .am-mobile-bar { display: flex; }
+  .am-convo { flex: 1; min-height: 0; }
+  .am-feed { padding: 16px 0 8px; }
+  .am-chips-wrap { padding: 0 0 8px; }
+  .am-chips-row { max-width: none; padding: 0 16px 4px; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .am-chips-row::-webkit-scrollbar { display: none; }
+  .am-input-bar { padding: 10px 16px 6px; max-width: none; }
+  .am-input-meta { padding: 2px 16px 10px; max-width: none; }
+  .am-expand-inline { display: none; }
+  .am-user-pill { max-width: 80%; }
+  .am-status-bar { padding: 0 14px; }
+}
+
+/* ─── INACTIVE PAGE ───────────────────────────────────────────────────────── */
+.am-inactive-root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  background: #07070f;
+  padding: 32px 20px;
+}
+.am-inactive-card {
+  text-align: center;
+  max-width: 400px;
+}
+.am-inactive-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.4;
+}
+.am-inactive-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #e2e8f0;
+  margin-bottom: 8px;
+}
+.am-inactive-sub {
+  font-size: 14px;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+.am-inactive-links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.am-inactive-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.55);
+  font-size: 13px;
+  text-decoration: none;
+  transition: background 150ms ease, color 150ms ease;
+}
+.am-inactive-link:hover { background: rgba(255,255,255,0.09); color: #e2e8f0; }
+</style>
+{% endblock %}
+
+{% block page_content %}
+{% if inactive %}
+<!-- ─── INACTIVE STATE ──────────────────────────────────────────────────────── -->
+<div class="am-inactive-root">
+  <div class="am-inactive-card">
+    <div class="am-inactive-icon">🔒</div>
+    <div class="am-inactive-title">Link Not Available</div>
+    <div class="am-inactive-sub">
+      This application link is no longer active.<br>
+      Reach {{ your_name }} directly:
+    </div>
+    <div class="am-inactive-links">
+      {% if contact_email %}
+      <a href="mailto:{{ contact_email }}" class="am-inactive-link">✉ {{ contact_email }}</a>
+      {% endif %}
+      {% if linkedin_url %}
+      <a href="{{ linkedin_url }}" target="_blank" rel="noopener" class="am-inactive-link">in LinkedIn</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% else %}
+<!-- ─── ACTIVE SIGNAL ROOM ─────────────────────────────────────────────────── -->
+
+{% set initials = (your_name.split()[0][0] + (your_name.split()[1][0] if your_name.split()|length > 1 else '')) | upper %}
+
+<div class="am-root" id="am-root">
+
+  <!-- ── MOBILE TOP BAR ─────────────────────────────────────────────────── -->
+  <div class="am-mobile-bar">
+    <div class="am-mobile-avatar">{{ initials }}</div>
+    <div class="am-mobile-info">
+      <div class="am-mobile-name">{{ your_name }}</div>
+      <div class="am-mobile-sub">{{ role_title }} · {{ company_name }}</div>
+    </div>
+    <div class="am-mobile-actions">
+      <button class="am-mobile-icon-btn" id="am-mobile-cal" title="Book a call" style="display:none">📅</button>
+      <button class="am-mobile-icon-btn" id="am-mobile-contact" title="Leave a message">✉</button>
+    </div>
+  </div>
+
+  <!-- ── LEFT IDENTITY PANEL ───────────────────────────────────────────── -->
+  <div class="am-left">
+    <div class="am-avatar-wrap">
+      <div class="am-avatar">{{ initials }}</div>
+    </div>
+    <div class="am-name">{{ your_name }}</div>
+
+    <div class="am-left-divider"></div>
+
+    <div class="am-applying-label">Applying for</div>
+    <div class="am-role-line">{{ role_title }}</div>
+    <div class="am-company-line">at {{ company_name }}</div>
+
+    <!-- Vertical Journey Map -->
+    <div class="am-journey">
+
+      <div class="am-journey-item am-step-active" data-step="0">
+        <div class="am-journey-track">
+          <div class="am-journey-step"></div>
+          <div class="am-journey-line"><div class="am-journey-fill"></div></div>
+        </div>
+        <div class="am-journey-text">
+          <div class="am-step-label">Opening</div>
+          <div class="am-step-sublabel">Background &amp; fit</div>
+        </div>
+      </div>
+
+      <div class="am-journey-item" data-step="1">
+        <div class="am-journey-track">
+          <div class="am-journey-step"></div>
+          <div class="am-journey-line"><div class="am-journey-fill"></div></div>
+        </div>
+        <div class="am-journey-text">
+          <div class="am-step-label">Deep Dive</div>
+          <div class="am-step-sublabel">Skills &amp; projects</div>
+        </div>
+      </div>
+
+      <div class="am-journey-item" data-step="2">
+        <div class="am-journey-track">
+          <div class="am-journey-step"></div>
+          <div class="am-journey-line"><div class="am-journey-fill"></div></div>
+        </div>
+        <div class="am-journey-text">
+          <div class="am-step-label">Fit Check</div>
+          <div class="am-step-sublabel">Culture &amp; motivation</div>
+        </div>
+      </div>
+
+      <div class="am-journey-item" data-step="3">
+        <div class="am-journey-track">
+          <div class="am-journey-step"></div>
+          <div class="am-journey-line"><div class="am-journey-fill"></div></div>
+        </div>
+        <div class="am-journey-text">
+          <div class="am-step-label">Wrap Up</div>
+          <div class="am-step-sublabel">Next steps</div>
+        </div>
+      </div>
+
+    </div><!-- /am-journey -->
+
+    <!-- Left panel CTAs -->
+    <div class="am-left-actions">
+      <button class="am-cal-btn" id="am-cal-btn" style="display:none">📅 Book a Call</button>
+      <button class="am-contact-toggle" id="am-contact-toggle">✉ Leave a Message</button>
+    </div>
+
+    <div class="am-left-footer">Powered by AI · Private conversation</div>
+  </div>
+
+  <!-- ── RIGHT CONVERSATION PANEL ─────────────────────────────────────── -->
+  <div class="am-convo">
+
+    <!-- Status bar -->
+    <div class="am-status-bar">
+      <span class="am-status-text" id="am-status-text">Connecting…</span>
+    </div>
+
+    <!-- Message feed -->
+    <div class="am-feed" id="am-feed"></div>
+
+    <!-- Chips -->
+    <div class="am-chips-wrap">
+      <div class="am-chips-row" id="am-chips-row"></div>
+    </div>
+
+    <!-- Input bar -->
+    <div class="am-input-bar" id="am-input-bar">
+      <textarea
+        class="am-input"
+        id="am-input"
+        placeholder="Ask something…"
+        rows="1"
+        disabled
+      ></textarea>
+      <button class="am-send-btn" id="am-send-btn" disabled aria-label="Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Input meta row -->
+    <div class="am-input-meta">
+      <span id="am-remaining" style="font-size:11px;color:rgba(255,255,255,0.25)"></span>
+      <button class="am-expand-inline" id="am-expand-inline">⊞ Expand</button>
+    </div>
+
+    <!-- Contact form (slides up) -->
+    <div class="am-contact-form" id="am-contact-form">
+      <div class="am-contact-header">
+        <span class="am-contact-title">Leave a message for {{ your_name }}</span>
+        <button class="am-contact-close" id="am-contact-close">×</button>
+      </div>
+      <div class="am-cf-row">
+        <input type="text" class="am-cf-input" id="am-cf-name" placeholder="Your name (optional)">
+        <input type="email" class="am-cf-input" id="am-cf-email" placeholder="Your email *">
+      </div>
+      <textarea class="am-cf-textarea" id="am-cf-msg" placeholder="Anything you'd like to add…"></textarea>
+      <button class="am-cf-submit" id="am-cf-submit">Send Message</button>
+      <div class="am-cf-success" id="am-cf-success">✓ Message sent — {{ your_name }} will be in touch.</div>
+    </div>
+
+  </div><!-- /am-convo -->
+
+</div><!-- /am-root -->
+
+<script>
+  window.AM_DATA = {
+    token:       "{{ token }}",
+    host:        "{{ host }}",
+    initials:    "{{ initials }}",
+    yourName:    "{{ your_name }}",
+    companyName: "{{ company_name }}",
+    roleTitle:   "{{ role_title }}"
+  };
+</script>
+<script src="{{ host }}/assets/apply_me/js/apply_page.js" defer></script>
+
+{% endif %}
+{% endblock %}
