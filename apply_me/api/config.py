@@ -13,7 +13,7 @@ def get_config():
         "Job Application",
         filters={"token": token},
         fields=["name", "slug", "status", "company_name", "role_title",
-                "question_sets", "max_messages"],
+                "question_sets", "max_messages", "resume_url"],
         limit=1,
         ignore_permissions=True
     )
@@ -24,12 +24,17 @@ def get_config():
 
     settings = frappe.get_single("Apply Me Settings")
 
-    # Opening chips — stage_0
+    # Opening chips — stage_0 from question_sets, or sensible defaults
+    DEFAULT_OPENING_CHIPS = [
+        {"text": "Walk me through your most recent work", "icon": "💼"},
+        {"text": "What makes you a fit for this role?",   "icon": "✨"},
+        {"text": "What's your standout project?",         "icon": "🏆"},
+    ]
     try:
         question_sets = json.loads(instance.question_sets or "{}")
-        opening_chips = question_sets.get("stage_0", [])
+        opening_chips = question_sets.get("stage_0") or DEFAULT_OPENING_CHIPS
     except (json.JSONDecodeError, TypeError):
-        opening_chips = []
+        opening_chips = DEFAULT_OPENING_CHIPS
 
     your_name = settings.your_name or "Madan"
     greeting = (
@@ -40,11 +45,14 @@ def get_config():
 
     return {
         "yourName": your_name,
+        "yourCurrentTitle":   settings.your_current_title or "",
+        "yourCurrentCompany": settings.your_current_company or "",
         "roleTitle": instance.role_title,
         "companyName": instance.company_name,
         "greeting": greeting,
         "openingChips": opening_chips,
         "maxMessages": instance.max_messages or 20,
         "calendarLink": settings.calendar_link or "",
+        "resumeUrl": frappe.utils.get_url(instance.resume_url) if instance.resume_url else "",
         "isActive": instance.status == "Active"
     }

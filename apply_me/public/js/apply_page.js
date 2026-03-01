@@ -36,11 +36,21 @@
   var contactToggle = $('am-contact-toggle');
   var mobileContactBtn = $('am-mobile-contact');
   var contactClose = $('am-contact-close');
+  var fitBtn = $('am-fit-btn');
+  var mobileFitBtn = $('am-mobile-fit');
+  var fitPanel = $('am-fit-panel');
+  var fitBody = $('am-fit-body');
+  var fitClose = $('am-fit-close');
+  var fitPrintBtn = $('am-fit-print-btn');
   var cfSubmit = $('am-cf-submit');
   var cfSuccess = $('am-cf-success');
   var inputBar = $('am-input-bar');
   var inputMeta = document.querySelector('.am-input-meta');
   var panel = document.querySelector('.am-convo');
+  var leftPanel = document.querySelector('.am-left');
+  var drawerBackdrop = $('am-drawer-backdrop');
+  var leftClose = $('am-left-close');
+  var mobileMenuBtn = $('am-mobile-menu');
 
   // ── Init ──────────────────────────────────────────────────────────────────
   function init() {
@@ -210,7 +220,10 @@
 
         updateStage(S.messageCount);
         updateRemaining(meta.remainingMessages);
-        setStatus('Chat with ' + S.config.yourName + ' \u00b7 ' + S.config.roleTitle + ' at ' + S.config.companyName, false);
+        var identity = S.config.yourCurrentTitle && S.config.yourCurrentCompany
+          ? S.config.yourCurrentTitle + ' at ' + S.config.yourCurrentCompany
+          : S.config.roleTitle + ' at ' + S.config.companyName;
+        setStatus('Chat with ' + S.config.yourName + ' \u00b7 ' + identity, false);
 
         typewrite(agentEl.querySelector('.am-msg-body'), data.text || '', function () {
           scrollFeed();
@@ -218,6 +231,7 @@
 
           if (meta.showCalendarLink && S.config.calendarLink) pulseCalBtn();
           if (meta.showContactForm) openContact();
+          if (meta.showResume && S.config.resumeUrl) showResumeCard(S.config.resumeUrl);
           if (meta.isGoodbye || meta.remainingMessages <= 0) showGoodbye();
           else enableInput();
         });
@@ -228,7 +242,10 @@
         removeTypingIndicator();
         renderError('Something went wrong. Please try again.');
         S.loading = false;
-        setStatus('Chat with ' + (S.config ? S.config.yourName : '') + ' \u00b7 ' + (S.config ? S.config.roleTitle : ''), false);
+        var errIdentity = S.config && S.config.yourCurrentTitle
+          ? S.config.yourCurrentTitle + ' at ' + S.config.yourCurrentCompany
+          : (S.config ? S.config.roleTitle : '');
+        setStatus('Chat with ' + (S.config ? S.config.yourName : '') + ' \u00b7 ' + errIdentity, false);
         enableInput();
       });
   }
@@ -319,6 +336,23 @@
     setTimeout(function () { if (calBtn) calBtn.classList.remove('am-cal-pulse'); }, 1200);
   }
 
+  // ── Mobile drawer ─────────────────────────────────────────────────────────
+  function openDrawer() {
+    if (leftPanel) leftPanel.classList.add('am-drawer-open');
+    if (drawerBackdrop) drawerBackdrop.classList.add('am-drawer-open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDrawer() {
+    if (leftPanel) leftPanel.classList.remove('am-drawer-open');
+    if (drawerBackdrop) drawerBackdrop.classList.remove('am-drawer-open');
+    document.body.style.overflow = '';
+  }
+
+  if (mobileMenuBtn) mobileMenuBtn.onclick = openDrawer;
+  if (leftClose) leftClose.onclick = closeDrawer;
+  if (drawerBackdrop) drawerBackdrop.onclick = closeDrawer;
+
   // ── Contact form ──────────────────────────────────────────────────────────
   function openContact() {
     S.contactOpen = true;
@@ -353,6 +387,97 @@
       }).catch(function () { cfSubmit.disabled = false; });
     };
   }
+
+  // ── Fit Summary panel ─────────────────────────────────────────────────────
+  var fitLoaded = false;
+
+  function openFitPanel() {
+    fitPanel.classList.add('am-fit-open');
+    // Close contact form if open
+    if (S.contactOpen) closeContact();
+    if (!fitLoaded) generateFitSummary();
+  }
+
+  function closeFitPanel() {
+    fitPanel.classList.remove('am-fit-open');
+  }
+
+  function generateFitSummary() {
+    fitBody.innerHTML =
+      '<div class="am-fit-loading">' +
+        '<span class="am-fit-loading-dot"></span>' +
+        '<span class="am-fit-loading-dot"></span>' +
+        '<span class="am-fit-loading-dot"></span>' +
+        '<div style="margin-top:14px">Analysing profile against JD\u2026</div>' +
+      '</div>';
+
+    var url = HOST + '/api/method/apply_me.api.match.generate?token=' + TOKEN;
+    fetch(url)
+      .then(function (r) {
+        if (!r.ok) throw new Error('API error ' + r.status);
+        return r.json();
+      })
+      .then(function (d) {
+        var data = d.message || d;
+        fitLoaded = true;
+        renderFitSummary(data);
+      })
+      .catch(function (err) {
+        fitBody.innerHTML =
+          '<div class="am-fit-error">Could not generate fit summary. Please try again.<br>' +
+          '<button onclick="window.AM_FIT_RETRY && window.AM_FIT_RETRY()" ' +
+          'style="margin-top:12px;padding:7px 14px;border-radius:7px;background:rgba(251,191,36,0.1);' +
+          'border:1px solid rgba(251,191,36,0.25);color:#fcd34d;cursor:pointer;font-size:12px;">Retry</button></div>';
+        window.AM_FIT_RETRY = function () { fitLoaded = false; generateFitSummary(); };
+      });
+  }
+
+  function renderFitSummary(data) {
+    var statusDotClass = {
+      'strong':   'am-fit-dot-strong',
+      'moderate': 'am-fit-dot-moderate',
+      'gap':      'am-fit-dot-gap'
+    };
+
+    var sectionsHtml = '';
+    if (Array.isArray(data.sections)) {
+      data.sections.forEach(function (s) {
+        var dotCls = statusDotClass[s.status] || 'am-fit-dot-moderate';
+        sectionsHtml +=
+          '<div class="am-fit-section">' +
+            '<div class="am-fit-section-dot ' + dotCls + '"></div>' +
+            '<div class="am-fit-section-content">' +
+              '<div class="am-fit-section-label">' + _esc(s.label) + '</div>' +
+              '<div class="am-fit-section-evidence">' + _esc(s.evidence) + '</div>' +
+            '</div>' +
+          '</div>';
+      });
+    }
+
+    var gapHtml = data.gap
+      ? '<div class="am-fit-gap-line">⚠ ' + _esc(data.gap) + '</div>'
+      : '';
+
+    fitBody.innerHTML =
+      '<div class="am-fit-headline">' + _esc(data.headline || '') + '</div>' +
+      '<div class="am-fit-summary">' + _esc(data.summary || '') + '</div>' +
+      '<div class="am-fit-sections">' + sectionsHtml + '</div>' +
+      gapHtml +
+      '<div class="am-fit-bottom">' + _esc(data.bottom_line || '') + '</div>';
+  }
+
+  function _esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  if (fitBtn) fitBtn.onclick = openFitPanel;
+  if (mobileFitBtn) mobileFitBtn.onclick = openFitPanel;
+  if (fitClose) fitClose.onclick = closeFitPanel;
+  if (fitPrintBtn) fitPrintBtn.onclick = function () { window.print(); };
 
   // ── Goodbye state ─────────────────────────────────────────────────────────
   function showGoodbye() {
@@ -430,6 +555,20 @@
 
   function scrollFeed() {
     if (stuckToBottom) feed.scrollTop = feed.scrollHeight;
+  }
+
+  // ── Resume card ────────────────────────────────────────────────────────────
+  function showResumeCard(url) {
+    var card = document.createElement('div');
+    card.className = 'am-resume-card';
+    card.innerHTML =
+      '<div class="am-resume-label"><span>📄</span>Resume</div>' +
+      '<div class="am-resume-actions">' +
+        '<a class="am-resume-view" href="' + url + '" target="_blank" rel="noopener">View in Browser</a>' +
+        '<a class="am-resume-dl" href="' + url + '" download target="_blank" rel="noopener">⬇ Download</a>' +
+      '</div>';
+    feed.appendChild(card);
+    scrollFeed();
   }
 
   // ── Escape HTML ───────────────────────────────────────────────────────────

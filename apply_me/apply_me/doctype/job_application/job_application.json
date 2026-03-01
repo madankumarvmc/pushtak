@@ -132,7 +132,7 @@
    "fieldname": "question_sets",
    "fieldtype": "Long Text",
    "label": "Question Sets (JSON)",
-   "description": "Stage-aware chip questions. 4 stages × 3 questions. See plan for JSON format."
+   "description": "Stage-aware chip questions. 4 stages \u00d7 3 questions. See plan for JSON format."
   },
   {
    "fieldname": "max_messages",
@@ -166,6 +166,12 @@
    "description": "Comma-separated list of allowed origins. Leave blank to allow all."
   },
   {
+   "fieldname": "resume_url",
+   "fieldtype": "Attach",
+   "label": "Resume File",
+   "description": "Upload the tailored resume for this application. Uncheck Is Private in the upload dialog."
+  },
+  {
    "fieldname": "section_share",
    "fieldtype": "Section Break",
    "label": "Share"
@@ -175,7 +181,7 @@
    "fieldtype": "HTML",
    "label": "Embed Code",
    "read_only": 1,
-   "description": "Hosted URL and embed code — populated automatically when the form loads."
+   "description": "Hosted URL and embed code \u2014 populated automatically when the form loads."
   }
  ],
  "links": [],

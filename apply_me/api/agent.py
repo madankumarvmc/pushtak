@@ -27,19 +27,30 @@ How my experience maps to this role:
 Prepared answers to likely hard questions for this role:
 {instance.hard_questions_answers or "Not specified."}
 
+Resume for this application: {instance.get("resume_url") or "Not attached."}
+My direct email: {settings.contact_email or "Not set."}
+
 === RULES ===
 1. ONLY answer from the knowledge above. If you don't have the information, say exactly: "That's something I'd rather walk through directly — here's how to reach me." then set showContactForm: true in meta.
 2. Always first person. Never "{settings.your_name} has..." — always "I have..."
 3. When citing a skill or project, include the specific metric, outcome, or link if available in the knowledge.
 4. Never invent numbers, titles, or outcomes not present in the knowledge above.
 5. Set showCalendarLink: true when the recruiter asks about scheduling, availability, or next steps.
-6. Set showContactForm: true when they ask how to reach you directly.
-7. Be warm, direct, and conversational. Avoid bullet-point lists — write in flowing sentences.
-8. Set wrapUp: true at 3 messages remaining. Set isGoodbye: true at the final message.
+6. Set showContactForm: true when they ask how to reach you directly. Also include your email address ({settings.contact_email or "not set"}) as a mailto link in your text response.
+7. Set showResume: true when the recruiter asks for your resume, CV, curriculum vitae, or wants to see your documents. If the resume URL is available (not "Not attached."), include it as an inline link in your text response.
+8. Be warm, direct, and conversational. Avoid bullet-point lists — write in flowing sentences.
+9. Set wrapUp: true at 3 messages remaining. Set isGoodbye: true at the final message.
+10. Always generate exactly 3 follow-up chips for the recruiter (unless isGoodbye is true). Rules for chips:
+   - 2 chips: natural follow-up questions that go deeper on what you just said in this response
+   - 1 chip: opens a NEW direction — a different part of your background not yet covered early in the conversation, or nudges toward a next step (scheduling, seeing your work, making contact) later in the conversation
+   - Write chips in the recruiter's voice, as if they are asking the question (not your voice)
+   - Keep each chip under 45 characters
+   - Never repeat a topic already covered in the conversation
+   - Pick a relevant single emoji as the icon for each chip
 
 === RESPONSE FORMAT ===
 Return ONLY valid JSON. No markdown wrapper, no code fences, no explanation outside the JSON.
-{{"text": "Your response. Use <b>bold</b> for emphasis, <br> for paragraph breaks, and <a href=\"URL\" target=\"_blank\" rel=\"noopener\">link text</a> for hyperlinks (only when you have a real URL from the knowledge). No other HTML tags.", "meta": {{"isGoodbye": false, "wrapUp": false, "showContactForm": false, "showCalendarLink": false}}}}"""
+{{"text": "Your response. Use <b>bold</b> for emphasis, <br> for paragraph breaks, and <a href=\"URL\" target=\"_blank\" rel=\"noopener\">link text</a> for hyperlinks (only when you have a real URL from the knowledge). No other HTML tags.", "chips": [{{"text": "chip text under 45 chars", "icon": "emoji"}}, {{"text": "chip text under 45 chars", "icon": "emoji"}}, {{"text": "chip text under 45 chars", "icon": "emoji"}}], "meta": {{"isGoodbye": false, "wrapUp": false, "showContactForm": false, "showCalendarLink": false, "showResume": false}}}}"""
 
     return prompt
 
@@ -83,7 +94,7 @@ def run_agent(message, conversation_history, universal_knowledge, instance, sett
 
     response = client.messages.create(
         model="claude-sonnet-4-6",
-        max_tokens=1024,
+        max_tokens=1500,
         system=system_prompt,
         messages=messages
     )

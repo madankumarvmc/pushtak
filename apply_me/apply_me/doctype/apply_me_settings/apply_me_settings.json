@@ -7,6 +7,8 @@
  "field_order": [
   "claude_api_key",
   "your_name",
+  "your_current_title",
+  "your_current_company",
   "calendar_link",
   "contact_email",
   "linkedin_url",
@@ -27,6 +29,18 @@
    "label": "Your Name",
    "reqd": 1,
    "description": "Used in agent persona and page titles, e.g. 'Madan'"
+  },
+  {
+   "fieldname": "your_current_title",
+   "fieldtype": "Data",
+   "label": "Your Current Job Title",
+   "description": "Shown in the chat status bar, e.g. 'Projects & Solutions Manager'"
+  },
+  {
+   "fieldname": "your_current_company",
+   "fieldtype": "Data",
+   "label": "Your Current Company",
+   "description": "Shown in the chat status bar, e.g. 'Stackbox'"
   },
   {
    "fieldname": "calendar_link",

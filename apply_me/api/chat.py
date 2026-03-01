@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import datetime
 
 import frappe
@@ -18,7 +19,7 @@ def handle():
         fields=[
             "name", "slug", "status", "company_name", "role_title",
             "tone", "company_context", "talking_points", "why_this_company",
-            "hard_questions_answers", "flip_question", "question_sets",
+            "hard_questions_answers", "resume_url", "flip_question", "question_sets",
             "max_messages", "monthly_quota", "current_month_usage"
         ],
         limit=1,
@@ -85,31 +86,15 @@ def handle():
     )
 
     # Parse JSON response from Claude
-    try:
-        # Strip potential markdown code fences
-        cleaned = raw_response.strip()
-        if cleaned.startswith("```"):
-            cleaned = cleaned.split("```")[1]
-            if cleaned.startswith("json"):
-                cleaned = cleaned[4:]
-            cleaned = cleaned.strip()
-        response_data = json.loads(cleaned)
-    except (json.JSONDecodeError, IndexError):
-        response_data = {
-            "text": raw_response,
-            "meta": {"isGoodbye": False, "wrapUp": False, "showContactForm": False, "showCalendarLink": False}
-        }
+    response_data = _parse_claude_response(raw_response)
 
-    # Compute next stage and attach chips
-    next_stage = _compute_stage(message_count + 2)  # +2 for the user + assistant turn just completed
-    try:
-        question_sets = json.loads(instance.question_sets or "{}")
-        stage_key = f"stage_{next_stage}"
-        next_chips = question_sets.get(stage_key, [])
-    except (json.JSONDecodeError, TypeError):
-        next_chips = []
+    # Stage tracking (for session logging only)
+    next_stage = _compute_stage(message_count + 2)
 
-    response_data["chips"] = next_chips
+    # Chips are generated dynamically by Claude in its response.
+    # Ensure the field always exists and is a list.
+    if not isinstance(response_data.get("chips"), list):
+        response_data["chips"] = []
 
     # Remaining messages
     max_msgs = instance.max_messages or 20
@@ -143,6 +128,59 @@ def handle():
     )
 
     return response_data
+
+
+def _parse_claude_response(raw):
+    """
+    Robustly extract the structured JSON response from Claude's output.
+
+    Claude sometimes outputs:
+      (a) {"text": "...", "chips": [...], "meta": {...}}   ← ideal
+      (b) ```json\n{"text": ...}\n```                      ← markdown fence
+      (c) Some prose text. {"chips": [...], "meta": {...}} ← text then JSON
+      (d) Truncated / malformed JSON                       ← fallback to text
+
+    For case (c), extract the prose as "text" and the JSON block for chips/meta.
+    """
+    EMPTY_META = {"isGoodbye": False, "wrapUp": False, "showContactForm": False, "showCalendarLink": False}
+
+    cleaned = raw.strip()
+
+    # Strip markdown code fences
+    if "```" in cleaned:
+        for part in cleaned.split("```"):
+            part = part.strip().lstrip("json").strip()
+            try:
+                return json.loads(part)
+            except (json.JSONDecodeError, ValueError):
+                continue
+
+    # Try direct parse — ideal path
+    try:
+        return json.loads(cleaned)
+    except (json.JSONDecodeError, ValueError):
+        pass
+
+    # Try to find the JSON object (handles text-then-JSON pattern)
+    match = re.search(r'\{.*\}', cleaned, re.DOTALL)
+    if match:
+        try:
+            data = json.loads(match.group())
+            # If the matched JSON has no "text", the prose before it is the text
+            if "text" not in data:
+                prose = cleaned[:match.start()].strip()
+                data["text"] = prose or cleaned
+            return data
+        except (json.JSONDecodeError, ValueError):
+            pass
+
+    # Final fallback — strip any JSON-looking tail from the text
+    text_only = re.sub(r'\s*\{["\w].*$', '', cleaned, flags=re.DOTALL).strip()
+    return {
+        "text": text_only or cleaned,
+        "chips": [],
+        "meta": EMPTY_META,
+    }
 
 
 def _compute_stage(message_count):
